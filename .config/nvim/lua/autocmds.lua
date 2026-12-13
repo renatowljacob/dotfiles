@@ -5,8 +5,6 @@
 --  Try it with `yap` in normal mode
 --  See `:help vim.hl.on_yank()`
 
-local MyApi = require("myapi")
-
 vim.api.nvim_create_autocmd("PackChanged", {
     desc = "Update treesitter and parsers",
     callback = function(event)
@@ -118,6 +116,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
             )
         end
 
+        local function document_symbols(opts)
+            if
+                not vim.tbl_isempty(vim.lsp.get_clients({
+                    bufnr = vim.api.nvim_get_current_buf(),
+                }))
+            then
+                return Snacks.picker.lsp_symbols(opts)
+            end
+
+            return Snacks.picker.treesitter()
+        end
+
         map_lsp(
             "grd",
             require("snacks.picker").lsp_definitions,
@@ -169,7 +179,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
                 "TypeParameter",
                 "Variable",
             }
-            require("myapi").buf.document_symbols({
+            document_symbols({
                 filter = {
                     default = kinds,
                     lua = {
@@ -325,14 +335,19 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end,
 })
 
-vim.api.nvim_create_autocmd("TextYankPost", {
-    desc = "Highlight when yanking (copying) text",
-    group = vim.api.nvim_create_augroup(
-        "kickstart-highlight-yank",
-        { clear = true }
-    ),
-    callback = function()
-        vim.hl.on_yank()
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
+    desc = "Highlight when copying or pasting text",
+    group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
+    callback = function(event)
+        local hl = "YankyYanked"
+        if event.event == "TextPutPost" then
+            hl = "YankyPut"
+        end
+
+        vim.hl.hl_op({
+            -- timeout = 300,
+            higroup = hl,
+        })
     end,
 })
 
@@ -341,11 +356,9 @@ vim.api.nvim_create_autocmd("VimEnter", {
     desc = "Suckless when it sucks",
     group = vim.api.nvim_create_augroup("suckless-when", { clear = true }),
     callback = function()
-        if vim.env.TERM ~= "st-256color" or vim.env.TERM ~= "st" then
-            return
+        if vim.env.TERM == "st-256color" or vim.env.TERM == "st" then
+            vim.api.nvim_input("<C-C>")
         end
-
-        vim.api.nvim_input("<C-C>")
     end,
 })
 

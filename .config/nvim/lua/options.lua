@@ -9,6 +9,8 @@ vim.o.hlsearch = true
 vim.o.scrolloff = 10
 vim.o.timeoutlen = 300
 vim.o.updatetime = 250
+--      UI2
+vim.o.messagesopt = vim.o.messagesopt .. ",maxheight:50,timeout:4000"
 --      Global clipboard
 vim.o.clipboard = "unnamedplus"
 --      Case options

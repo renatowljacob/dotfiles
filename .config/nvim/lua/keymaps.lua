@@ -10,8 +10,6 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
-local MyApi = require("myapi")
-
 -- Useful keymaps for config testing and plugin development
 vim.keymap.set("n", "<leader>ns", "<cmd>source %<CR>", { desc = "Source file" })
 vim.keymap.set("n", "<leader>nx", ":.lua<CR>", { desc = "Execute lua line" })
@@ -110,7 +108,6 @@ map_window("<C-k>", "upper")
 map_window("<C-l>", "right")
 
 -- Center screen after certain motions
-
 ---@param lhs string
 ---@param modes string[]?
 local function map_center(lhs, modes)
@@ -133,6 +130,12 @@ map_center("N")
 
 --   Clear search highlight
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
+
+--   Clear multicursors
+vim.keymap.set("n", "<C-[>", function()
+    local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+    vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end)
 
 --   Command-line window
 vim.keymap.set("n", "q;", "q:")
