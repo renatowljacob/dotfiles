@@ -613,6 +613,19 @@ do
     require("mini.splitjoin").setup()
     require("mini.tabline").setup()
     require("mini.surround").setup()
+    require("mini.basics").setup({
+        options = {
+            basic = false,
+        },
+        mappings = {
+            baisc = false,
+            option_toggle_prefix = "",
+            search = true,
+        },
+        autocommands = {
+            basic = false,
+        },
+    })
 
     ---@param lhs string
     ---@param code string?
@@ -821,6 +834,21 @@ do
             desc = idx and "Toggle terminal " .. idx or "Toggle terminal",
         })
     end
+
+    vim.keymap.set("n", "<C-t><C-Space>", function()
+        local opts = {
+            auto_insert = false,
+            auto_close = false,
+            interactive = false,
+            count = 5,
+            win = {
+                wo = {
+                    winbar = "Terminal [float]",
+                },
+            },
+        }
+        Snacks.terminal.toggle(vim.o.shell, opts)
+    end)
 
     map_terminal("<C-t><C-t>")
     map_terminal("<C-t><C-h>", 1)
